@@ -1,0 +1,83 @@
+.hourly-section {
+  margin-top: 24px;
+}
+
+.hourly-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.hourly-heading h3 {
+  margin: 0;
+  color: #284661;
+  font-size: 15px;
+}
+
+.hourly-heading > span {
+  color: #8392a2;
+  font-size: 11px;
+}
+
+.hourly-list {
+  display: grid;
+  grid-auto-columns: 132px;
+  grid-auto-flow: column;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 2px 12px;
+  overscroll-behavior-x: contain;
+  scrollbar-color: #b7cde2 transparent;
+  scrollbar-width: thin;
+}
+
+.hourly-card {
+  min-height: 164px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 13px 10px;
+  border: 1px solid #e8eef5;
+  border-radius: 15px;
+  background: #f9fbfd;
+  text-align: center;
+}
+
+.hourly-time {
+  color: #405b75;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.hourly-icon {
+  font-size: 20px;
+}
+
+.hourly-weather {
+  color: #62809d;
+  font-size: 11px;
+}
+
+.hourly-temperature {
+  color: #284661;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.hourly-meta {
+  color: #8191a1;
+  font-size: 10px;
+}
+
+.hourly-empty {
+  margin: 0;
+  padding: 18px;
+  border-radius: 13px;
+  background: #f6f9fc;
+  color: #7d8c9d;
+  font-size: 12px;
+  text-align: center;
+}

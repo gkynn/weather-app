@@ -1,0 +1,336 @@
+.weather-effect {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+  background: linear-gradient(145deg, #f3f8fd, #eaf3fb);
+  transition: background 1.4s ease;
+}
+
+.weather-effect--rain {
+  background: linear-gradient(155deg, #172b3b 0%, #263c4d 48%, #425466 100%);
+}
+
+.weather-effect--storm {
+  background: linear-gradient(155deg, #101c2c 0%, #1a2c40 50%, #304255 100%);
+}
+
+.weather-effect--snow {
+  background: linear-gradient(155deg, #172a42 0%, #344d68 55%, #68809a 100%);
+}
+
+.weather-effect--sunny {
+  background: linear-gradient(145deg, #79c7ef 0%, #b8e4f7 48%, #e8f7fd 100%);
+}
+
+.weather-effect--cloudy {
+  background: linear-gradient(155deg, #778494 0%, #aeb8c2 52%, #d2d8de 100%);
+}
+
+.weather-effect--fog {
+  background: linear-gradient(155deg, #9aa8b2 0%, #cbd2d5 52%, #e2e5e3 100%);
+}
+
+.weather-effects {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  animation: scene-enter 900ms ease both;
+}
+
+.rain-layer,
+.snow-layer,
+.cloud-layer,
+.fog-layer,
+.lightning-layer,
+.sun-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.rain-streak {
+  position: absolute;
+  top: -12vh;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(to bottom, transparent, rgba(189, 220, 244, 0.88));
+  box-shadow: 0 0 5px rgba(139, 192, 230, 0.2);
+  transform-origin: top center;
+  animation: rain-fall linear infinite;
+}
+
+.rain-splash {
+  position: absolute;
+  bottom: 3vh;
+  width: 7px;
+  height: 3px;
+  border: 1px solid rgba(187, 220, 244, 0.8);
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(154, 207, 240, 0.35);
+  animation: water-splash ease-out infinite;
+}
+
+.lightning-flash {
+  position: absolute;
+  inset: 0;
+  background: rgba(224, 242, 255, 0.72);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: lightning-flash 11s linear infinite;
+}
+
+.lightning-bolt {
+  position: absolute;
+  top: 0;
+  width: 15vw;
+  height: 62vh;
+  background: rgba(234, 247, 255, 0.95);
+  filter: drop-shadow(0 0 14px rgba(207, 233, 255, 0.95));
+  opacity: 0;
+  clip-path: polygon(53% 0, 100% 0, 61% 40%, 83% 40%, 18% 100%, 39% 51%, 17% 51%);
+  animation: lightning-bolt-flash 11s linear infinite;
+}
+
+.lightning-bolt-one {
+  left: 61%;
+}
+
+.lightning-bolt-two {
+  left: 25%;
+  width: 10vw;
+  height: 44vh;
+  animation-delay: 5.5s;
+}
+
+.snow-flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 0 9px rgba(217, 238, 255, 0.58);
+  animation: snow-fall ease-in-out infinite;
+}
+
+.sun-rays {
+  position: absolute;
+  top: calc(12vh + 48px - 35vmin);
+  right: calc(18vw + 48px - 35vmin);
+  width: 70vmin;
+  height: 70vmin;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 3deg,
+    rgba(255, 247, 207, 0.24) 0deg 7deg,
+    transparent 7deg 22deg
+  );
+  mask-image: radial-gradient(circle, transparent 0 27%, #000 45% 67%, transparent 76%);
+  animation: rotate-rays 90s linear infinite;
+}
+
+.sun-aura {
+  position: absolute;
+  top: 12vh;
+  right: 18vw;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 247, 202, 0.74), rgba(255, 224, 143, 0.22) 58%, transparent 76%);
+  box-shadow: 0 0 85px 36px rgba(255, 222, 139, 0.26);
+  animation: sun-pulse 4.8s ease-in-out infinite alternate;
+}
+
+.sun-disc {
+  position: absolute;
+  top: calc(12vh + 15px);
+  right: calc(18vw + 15px);
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff8d5, #ffe49a 68%, #ffd36b);
+  box-shadow: 0 0 45px 16px rgba(255, 228, 157, 0.42);
+  animation: sun-pulse 4.8s ease-in-out infinite alternate;
+}
+
+.weather-cloud {
+  position: absolute;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(248, 250, 252, 0.83), rgba(224, 230, 236, 0.7));
+  filter: blur(1px);
+  box-shadow: 0 18px 34px rgba(67, 78, 91, 0.1);
+  animation: cloud-drift linear infinite;
+}
+
+.weather-cloud::before,
+.weather-cloud::after {
+  position: absolute;
+  bottom: 24%;
+  content: '';
+  border-radius: 50%;
+  background: inherit;
+}
+
+.weather-cloud::before {
+  left: 18%;
+  width: 43%;
+  height: 150%;
+}
+
+.weather-cloud::after {
+  right: 17%;
+  width: 33%;
+  height: 115%;
+}
+
+.weather-cloud-1 {
+  filter: blur(2px);
+}
+
+.weather-cloud-2 {
+  filter: blur(4px);
+}
+
+.fog-bank {
+  position: absolute;
+  left: -15%;
+  width: 130%;
+  height: 15vh;
+  border-radius: 50%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.68) 18%,
+    rgba(248, 250, 250, 0.76) 50%,
+    rgba(255, 255, 255, 0.58) 78%,
+    transparent
+  );
+  filter: blur(24px);
+  animation: fog-drift ease-in-out infinite alternate;
+}
+
+@keyframes scene-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rain-fall {
+  from {
+    transform: translate3d(0, -12vh, 0) rotate(13deg);
+  }
+  to {
+    transform: translate3d(-18vw, 118vh, 0) rotate(13deg);
+  }
+}
+
+@keyframes water-splash {
+  0% {
+    opacity: 0;
+    transform: scale(0.25, 0.4);
+  }
+  22% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.2, 1.8);
+  }
+}
+
+@keyframes lightning-flash {
+  0%, 62%, 64%, 100% {
+    opacity: 0;
+  }
+  62.3% {
+    opacity: 0.3;
+  }
+  62.7% {
+    opacity: 0.78;
+  }
+  63.1% {
+    opacity: 0.05;
+  }
+  63.5% {
+    opacity: 0.54;
+  }
+}
+
+@keyframes lightning-bolt-flash {
+  0%, 62%, 64%, 100% {
+    opacity: 0;
+  }
+  62.25%, 62.8% {
+    opacity: 0.95;
+  }
+  63%, 63.4% {
+    opacity: 0.05;
+  }
+  63.6% {
+    opacity: 0.75;
+  }
+}
+
+@keyframes snow-fall {
+  0% {
+    transform: translate3d(0, -5vh, 0);
+  }
+  25% {
+    transform: translate3d(20px, 22vh, 0);
+  }
+  50% {
+    transform: translate3d(-14px, 52vh, 0);
+  }
+  75% {
+    transform: translate3d(16px, 82vh, 0);
+  }
+  100% {
+    transform: translate3d(-8px, 112vh, 0);
+  }
+}
+
+@keyframes rotate-rays {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sun-pulse {
+  from {
+    opacity: 0.65;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.09);
+  }
+}
+
+@keyframes cloud-drift {
+  from {
+    transform: translate3d(-36vw, 0, 0);
+  }
+  to {
+    transform: translate3d(110vw, 0, 0);
+  }
+}
+
+@keyframes fog-drift {
+  from {
+    transform: translateX(-8%);
+  }
+  to {
+    transform: translateX(8%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-effects *,
+  .weather-effects::before,
+  .weather-effects::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

@@ -1,0 +1,263 @@
+.selected-day-panel {
+  padding: 28px;
+  border: 1px solid #e6edf5;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 18px 55px rgba(58, 95, 137, 0.06);
+}
+
+.calendar-panel {
+  width: min(100%, 380px);
+  margin: 0 auto 18px;
+  padding: 19px;
+  border: 1px solid #e6edf5;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 18px 55px rgba(58, 95, 137, 0.06);
+}
+
+.section-title-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.section-eyebrow {
+  margin: 0 0 5px;
+  color: #6991b8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+}
+
+.section-title-row h2 {
+  margin: 0;
+  color: #203b58;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.calendar-month {
+  color: #627b95;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  max-width: 300px;
+  gap: 2px;
+  margin: 0 auto;
+}
+
+.calendar-weekday {
+  padding: 4px 0;
+  color: #8292a3;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.calendar-weekday.sunday {
+  color: #d06d74;
+}
+
+.calendar-weekday.saturday {
+  color: #5582b2;
+}
+
+.calendar-empty,
+.calendar-day {
+  min-width: 0;
+  aspect-ratio: 1;
+}
+
+.calendar-day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #40566d;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.calendar-day:hover {
+  border-color: #c9dcee;
+  background: #f2f7fc;
+}
+
+.calendar-day:focus-visible {
+  outline: 3px solid rgba(52, 120, 200, 0.28);
+  outline-offset: 1px;
+}
+
+.calendar-day.is-today {
+  border-color: #3478c8;
+  color: #2867a9;
+  font-weight: 800;
+}
+
+.calendar-day.is-selected {
+  background: #3478c8;
+  color: #fff;
+  font-weight: 800;
+}
+
+.calendar-day.is-selected.is-today {
+  border-color: #1d5ca4;
+  box-shadow: inset 0 0 0 1px #fff;
+}
+
+.calendar-forecast-dot {
+  position: absolute;
+  bottom: 3px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #5da1de;
+}
+
+.calendar-day.is-selected .calendar-forecast-dot {
+  background: #fff;
+}
+
+.calendar-legend {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 300px;
+  margin: 12px auto 0;
+  color: #8292a3;
+  font-size: 10px;
+}
+
+.calendar-legend span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #5da1de;
+}
+
+.selected-day-panel {
+  margin-top: 18px;
+}
+
+.selected-day-panel .section-title-row {
+  margin-bottom: 18px;
+}
+
+.selected-weather {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.selected-weather-icon {
+  font-size: 25px;
+}
+
+.selected-weather-name {
+  color: #3478c8;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.selected-date {
+  color: #72849a;
+  font-size: 12px;
+}
+
+.weather-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.weather-metric {
+  padding: 15px 13px;
+  border-radius: 14px;
+  background: #f4f8fc;
+}
+
+.weather-metric-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #8493a3;
+  font-size: 11px;
+}
+
+.weather-metric-value {
+  display: block;
+  color: #284661;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.weather-metric-value small {
+  margin-left: 4px;
+  color: #8192a3;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.advice-list {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.advice-list li {
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #fff8e9;
+  color: #806737;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.unavailable-forecast {
+  margin: 0;
+  padding: 28px 8px;
+  color: #7d8c9d;
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .selected-day-panel {
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+
+  .calendar-panel {
+    width: min(100%, 360px);
+    padding: 16px;
+    border-radius: 17px;
+  }
+
+  .calendar-day {
+    border-radius: 8px;
+  }
+
+  .weather-metrics {
+    gap: 6px;
+  }
+
+  .weather-metric {
+    padding: 12px 9px;
+  }
+
+  .weather-metric-value {
+    font-size: 16px;
+  }
+}
