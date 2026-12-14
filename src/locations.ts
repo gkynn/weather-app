@@ -68,6 +68,63 @@ export function normalizeLocationName(name: string): string {
     .replace(/(특별자치도|특별자치시|특별시|광역시|시|군|구|도)$/u, '')
 }
 
+function getAddressField(address: Record<string, unknown>, fields: string[]): string | null {
+  for (const field of fields) {
+    const value = address[field]
+    if (typeof value === 'string' && value.trim()) return value.trim()
+  }
+  return null
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+export function getNominatimLocation(
+  value: unknown,
+  searchQuery?: string,
+): LocationOption | null {
+  if (!isRecord(value) || !isRecord(value.address)) return null
+
+  const address = value.address
+  const latitude = Number(value.lat)
+  const longitude = Number(value.lon)
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null
+
+  const province =
+    getAddressField(address, ['province', 'state']) ??
+    getAddressField(address, ['city'])
+  if (!province) return null
+
+  const resultName =
+    'name' in value && typeof value.name === 'string' ? value.name.trim() : ''
+  const normalizedQuery = searchQuery ? normalizeLocationName(searchQuery) : ''
+  const normalizedResultName = normalizeLocationName(resultName)
+  const exactResultName =
+    normalizedQuery &&
+    normalizedResultName &&
+    normalizedQuery.toLocaleLowerCase('ko-KR') ===
+      normalizedResultName.toLocaleLowerCase('ko-KR')
+      ? resultName
+      : null
+  const addressName =
+    getAddressField(address, [
+      'city_district',
+      'borough',
+      'county',
+      'district',
+      'municipality',
+      'city',
+      'town',
+      'village',
+    ]) ??
+    getAddressField(address, ['quarter', 'suburb', 'neighbourhood', 'hamlet', 'island'])
+  const name = exactResultName ?? addressName
+  if (!name) return null
+
+  return { name, province, latitude, longitude }
+}
+
 export function findBuiltInLocation(query: string): LocationOption | undefined {
   const normalizedQuery = normalizeLocationName(query)
   return BUILT_IN_LOCATIONS.find(

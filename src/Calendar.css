@@ -7,9 +7,9 @@
 }
 
 .calendar-panel {
-  width: min(100%, 380px);
+  width: min(100%, 410px);
   margin: 0 auto 18px;
-  padding: 19px;
+  padding: 20px;
   border: 1px solid #e6edf5;
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.9);
@@ -35,20 +35,20 @@
 .section-title-row h2 {
   margin: 0;
   color: #203b58;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 750;
 }
 
 .calendar-month {
   color: #627b95;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  max-width: 300px;
+  max-width: 324px;
   gap: 2px;
   margin: 0 auto;
 }
@@ -56,7 +56,7 @@
 .calendar-weekday {
   padding: 4px 0;
   color: #8292a3;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   text-align: center;
 }
@@ -84,7 +84,7 @@
   background: transparent;
   color: #40566d;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
   transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
 }
@@ -133,10 +133,10 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  max-width: 300px;
+  max-width: 324px;
   margin: 12px auto 0;
   color: #8292a3;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .calendar-legend span {
@@ -219,8 +219,9 @@
 .advice-list li {
   padding: 11px 14px;
   border-radius: 12px;
-  background: #fff8e9;
-  color: #806737;
+  border: 1px solid #f4a6c3;
+  background: #ffd6e7;
+  color: #000;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -240,8 +241,8 @@
   }
 
   .calendar-panel {
-    width: min(100%, 360px);
-    padding: 16px;
+    width: min(100%, 388px);
+    padding: 17px;
     border-radius: 17px;
   }
 

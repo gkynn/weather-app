@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import Calendar from './Calendar'
 import HourlyForecastStrip from './HourlyForecastStrip'
 import KoreaMap from './KoreaMap'
@@ -7,6 +7,7 @@ import WeatherEffect from './WeatherEffect'
 import {
   DEFAULT_LOCATION,
   findBuiltInLocation,
+  getNominatimLocation,
   normalizeLocationName,
   type LocationOption,
 } from './locations'
@@ -24,6 +25,10 @@ import {
   type WeatherFilter,
 } from './weather'
 import './App.css'
+
+const nominatimSearchCache = new Map<string, LocationOption[]>()
+let nominatimRequestQueue = Promise.resolve()
+let lastNominatimRequestAt = 0
 
 type SearchRequest = {
   query: string
@@ -59,6 +64,33 @@ function parseGeocodingResult(value: unknown): LocationOption | null {
   }
 }
 
+function uniqueLocations(places: LocationOption[]): LocationOption[] {
+  const unique = new Map<string, LocationOption>()
+  for (const place of places) {
+    const key = `${normalizeLocationName(place.name).toLocaleLowerCase('ko-KR')}|${normalizeLocationName(place.province).toLocaleLowerCase('ko-KR')}`
+    if (!unique.has(key)) unique.set(key, place)
+  }
+  return [...unique.values()]
+}
+
+async function waitForNominatimRequestSlot(signal: AbortSignal): Promise<void> {
+  const previousRequest = nominatimRequestQueue
+  let releaseRequest: () => void = () => {}
+  nominatimRequestQueue = new Promise<void>((resolve) => {
+    releaseRequest = resolve
+  })
+
+  await previousRequest
+  try {
+    const wait = Math.max(0, 1000 - (Date.now() - lastNominatimRequestAt))
+    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait))
+    if (signal.aborted) throw new DOMException('Request aborted', 'AbortError')
+    lastNominatimRequestAt = Date.now()
+  } finally {
+    releaseRequest()
+  }
+}
+
 function App() {
   const [today] = useState(() => formatDateKey(new Date()))
   const [query, setQuery] = useState(DEFAULT_LOCATION.name)
@@ -73,15 +105,18 @@ function App() {
   const [hourlyForecast, setHourlyForecast] = useState<HourlyForecast[]>([])
   const [selectedDate, setSelectedDate] = useState(today)
   const [selectedFilter, setSelectedFilter] = useState<WeatherFilter>('all')
+  const [showAllForecast, setShowAllForecast] = useState(false)
   const [mapOpen, setMapOpen] = useState(false)
+  const [isResolvingMapLocation, setIsResolvingMapLocation] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
   const [error, setError] = useState('')
+  const mapLookupId = useRef(0)
 
   useEffect(() => {
     const controller = new AbortController()
 
-    async function searchLocations(name: string): Promise<LocationOption[]> {
+    async function searchOpenMeteoLocations(name: string): Promise<LocationOption[]> {
       const params = new URLSearchParams({
         name,
         count: '10',
@@ -113,13 +148,54 @@ function App() {
         .filter((place): place is LocationOption => place !== null)
       const normalizedQuery = normalizeLocationName(name).toLocaleLowerCase('ko-KR')
 
-      return places.sort((first, second) => {
+      return uniqueLocations(places).sort((first, second) => {
         const firstIsExact =
           normalizeLocationName(first.name).toLocaleLowerCase('ko-KR') === normalizedQuery
         const secondIsExact =
           normalizeLocationName(second.name).toLocaleLowerCase('ko-KR') === normalizedQuery
         return Number(secondIsExact) - Number(firstIsExact)
       })
+    }
+
+    async function searchNominatimLocations(name: string): Promise<LocationOption[]> {
+      const cacheKey = name.trim().replace(/\s+/g, ' ').toLocaleLowerCase('ko-KR')
+      const cachedResults = nominatimSearchCache.get(cacheKey)
+      if (cachedResults) return cachedResults
+
+      const params = new URLSearchParams({
+        q: name,
+        countrycodes: 'kr',
+        format: 'jsonv2',
+        addressdetails: '1',
+        'accept-language': 'ko',
+        limit: '8',
+      })
+
+      try {
+        await waitForNominatimRequestSlot(controller.signal)
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/search?${params.toString()}`,
+          { signal: controller.signal },
+        )
+        if (!response.ok) throw new Error(`지역 검색에 실패했습니다. (${response.status})`)
+
+        const data: unknown = await response.json()
+        if (!Array.isArray(data)) throw new Error('지역 검색 응답 형식이 올바르지 않습니다.')
+
+        const places = uniqueLocations(
+          data
+            .map((result) => getNominatimLocation(result, name))
+            .filter((place): place is LocationOption => place !== null),
+        )
+        nominatimSearchCache.set(cacheKey, places)
+        return places
+      } catch (searchError) {
+        if (searchError instanceof Error && searchError.name === 'AbortError') {
+          throw searchError
+        }
+        nominatimSearchCache.set(cacheKey, [])
+        return []
+      }
     }
 
     async function loadForecast(place: LocationOption) {
@@ -254,12 +330,16 @@ function App() {
       setLocation(null)
       setSelectedFilter('all')
       setSelectedDate(today)
+      setShowAllForecast(false)
 
       try {
         let place = searchRequest.place ?? findBuiltInLocation(searchRequest.query)
 
         if (!place) {
-          const results = await searchLocations(searchRequest.query)
+          let results = await searchNominatimLocations(searchRequest.query)
+          if (results.length === 0) {
+            results = await searchOpenMeteoLocations(searchRequest.query)
+          }
           if (results.length === 0) {
             setNotFound(true)
             return
@@ -294,6 +374,10 @@ function App() {
     () => forecast.filter(hasForecastData),
     [forecast],
   )
+  const futureForecast = useMemo(
+    () => forecastWithData.filter((day) => day.date >= today),
+    [forecastWithData, today],
+  )
   const availableDates = useMemo(
     () => new Set(forecastWithData.map((day) => day.date)),
     [forecastWithData],
@@ -309,13 +393,19 @@ function App() {
   )
   const filteredForecast =
     selectedFilter === 'all'
-      ? forecastWithData
-      : forecastWithData.filter((day) => day.kind === selectedFilter)
+      ? futureForecast
+      : futureForecast.filter((day) => day.kind === selectedFilter)
+  const visibleForecast = showAllForecast
+    ? filteredForecast
+    : filteredForecast.slice(0, 7)
+  const remainingForecastCount = Math.max(0, filteredForecast.length - visibleForecast.length)
   const effectKind =
     selectedFilter === 'all' ? selectedDay?.kind ?? null : selectedFilter
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    mapLookupId.current += 1
+    setIsResolvingMapLocation(false)
     const searchTerm = query.trim()
     if (!searchTerm) {
       setError('지역 이름을 입력해 주세요.')
@@ -328,6 +418,8 @@ function App() {
   }
 
   function chooseCandidate(place: LocationOption) {
+    mapLookupId.current += 1
+    setIsResolvingMapLocation(false)
     setQuery(place.name)
     setSearchRequest((current) => ({
       query: place.name,
@@ -336,10 +428,42 @@ function App() {
     }))
   }
 
-  function chooseMapLocation(latitude: number, longitude: number) {
+  async function chooseMapLocation(latitude: number, longitude: number) {
+    const lookupId = mapLookupId.current + 1
+    mapLookupId.current = lookupId
+    setIsResolvingMapLocation(true)
+    setMapOpen(false)
+
+    let name = '선택한 위치'
+    let province = '선택한 위치'
+
+    try {
+      const params = new URLSearchParams({
+        format: 'jsonv2',
+        lat: String(latitude),
+        lon: String(longitude),
+        'accept-language': 'ko',
+      })
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?${params.toString()}`,
+      )
+      if (!response.ok) throw new Error(`위치 이름 조회에 실패했습니다. (${response.status})`)
+
+      const data: unknown = await response.json()
+      const place = getNominatimLocation(data)
+      if (place) {
+        name = place.name
+        province = place.province
+      }
+    } catch {
+      // Reverse geocoding is optional; the selected coordinates still have a valid forecast.
+    }
+
+    if (mapLookupId.current !== lookupId) return
+
     const place: LocationOption = {
-      name: `선택한 위치 (${latitude.toFixed(3)}, ${longitude.toFixed(3)})`,
-      province: '지도 선택',
+      name,
+      province,
       latitude,
       longitude,
     }
@@ -349,12 +473,14 @@ function App() {
       attempt: current.attempt + 1,
       place,
     }))
+    setIsResolvingMapLocation(false)
   }
 
   function selectFilter(filter: WeatherFilter) {
     setSelectedFilter(filter)
+    setShowAllForecast(false)
     if (filter !== 'all') {
-      const firstMatchingDay = forecastWithData.find((day) => day.kind === filter)
+      const firstMatchingDay = futureForecast.find((day) => day.kind === filter)
       if (firstMatchingDay) setSelectedDate(firstMatchingDay.date)
     }
   }
@@ -427,6 +553,9 @@ function App() {
           </svg>
         </button>
       </form>
+      {isResolvingMapLocation && (
+        <p className="map-location-loading" role="status">지역 이름을 확인하는 중...</p>
+      )}
 
       {mapOpen && (
         <KoreaMap
@@ -513,7 +642,7 @@ function App() {
           <p className="message">위 후보 중에서 지역을 선택해 주세요.</p>
         ) : filteredForecast.length > 0 ? (
           <div className="forecast-list">
-            {filteredForecast.map((day) => (
+            {visibleForecast.map((day) => (
               <article
                 className={`forecast-card${selectedDate === day.date ? ' is-selected' : ''}`}
                 key={day.date}
@@ -530,6 +659,15 @@ function App() {
           </div>
         ) : (
           <p className="message">선택한 날씨의 예보가 없어요. 다른 날씨를 선택해 보세요.</p>
+        )}
+        {!isLoading && !error && !notFound && candidates.length === 0 && filteredForecast.length > 7 && (
+          <button
+            type="button"
+            className="forecast-toggle"
+            onClick={() => setShowAllForecast((isExpanded) => !isExpanded)}
+          >
+            {showAllForecast ? '접기' : `더 보기 (${remainingForecastCount}일)`}
+          </button>
         )}
       </section>
 
